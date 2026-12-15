@@ -24,6 +24,21 @@ const FIT = {
 };
 const GAP_THRESHOLD = 60;
 
+// Tie-break (DEF-03): fit stops at 100, so a strong profile scores 100 for several pathways.
+// Among equal scores, rank first the pathway whose requirements the profile exceeds by the most
+// (have / need, counted up to 3x per criterion), then by country name so the order is stable.
+const MARGIN_CAP = 3;
+const surplus = (have, need) => (need <= 0 ? MARGIN_CAP : Math.min(MARGIN_CAP, Math.max(0, have) / need));
+const MARGIN = {
+  education: (p, r) => surplus(EDUCATION_LEVELS.indexOf(p.education_level), EDUCATION_LEVELS.indexOf(r.education)),
+  experience: (p, r) => surplus(p.years_experience, r.experience_years),
+  language: (p, r) => surplus(LANGUAGE_LEVELS.indexOf(p.language_level), LANGUAGE_LEVELS.indexOf(r.language)),
+  funds: (p, r) => surplus(p.savings_usd, r.funds_usd),
+};
+function margin(profile, pathway, criteria) {
+  return criteria.reduce((sum, c) => sum + (MARGIN[c.key] ? c.weight * MARGIN[c.key](profile, pathway.requirements) : 0), 0);
+}
+
 function scorePathway(profile, pathway, criteria) {
   let weighted = 0;
   let totalWeight = 0;
@@ -48,7 +63,10 @@ function scorePathway(profile, pathway, criteria) {
  * @returns scored pathways sorted best first, one entry per country (the best pathway of that country)
  */
 function rankDestinations(profile, pathways, criteria) {
-  const scored = pathways.map((p) => scorePathway(profile, p, criteria)).sort((a, b) => b.score - a.score);
+  const scored = pathways
+    .map((p) => ({ result: scorePathway(profile, p, criteria), margin: margin(profile, p, criteria) }))
+    .sort((a, b) => b.result.score - a.result.score || b.margin - a.margin || a.result.country.localeCompare(b.result.country))
+    .map((x) => x.result);
   const seen = new Set();
   return scored.filter((s) => (seen.has(s.country) ? false : seen.add(s.country)));
 }

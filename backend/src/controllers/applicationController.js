@@ -3,6 +3,10 @@ const { badRequest, conflict, HttpError } = require('../middleware/errors');
 const { getVisibleApplication, nowSql } = require('../services/access');
 const { validateProfile } = require('../services/profileRules');
 
+// Title: 3 to 120 characters, as on the customer form (DEF-06).
+const validTitle = (t) => typeof t === 'string' && t.trim().length >= 3 && t.trim().length <= 120;
+const TITLE_ERROR = { field: 'title', message: 'must be 3 to 120 characters' };
+
 const EDITABLE = ['draft', 'paid'];
 const STATUSES = ['draft', 'paid', 'submitted', 'in_review', 'released', 'rejected'];
 const PAYMENT_METHODS = ['card', 'bank_transfer', 'wallet'];
@@ -15,7 +19,7 @@ function create(req, res) {
   const { models } = req.app.locals;
   const { title, profile = {} } = req.body || {};
   const errors = validateProfile(profile);
-  if (typeof title !== 'string' || title.trim().length < 3) errors.unshift({ field: 'title', message: 'must be at least 3 characters' });
+  if (!validTitle(title)) errors.unshift(TITLE_ERROR);
   if (errors.length) throw badRequest('Validation failed', errors);
   res.status(201).json({ application: models.applications.create({ customerId: req.user.id, title: title.trim(), profile }) });
 }
@@ -48,7 +52,7 @@ function update(req, res) {
   if (!EDITABLE.includes(application.status)) throw conflict(`Application can no longer be edited (status: ${application.status})`, 'NOT_EDITABLE');
   const { title, profile } = req.body || {};
   const errors = profile !== undefined ? validateProfile(profile) : [];
-  if (title !== undefined && (typeof title !== 'string' || title.trim().length < 3)) errors.unshift({ field: 'title', message: 'must be at least 3 characters' });
+  if (title !== undefined && !validTitle(title)) errors.unshift(TITLE_ERROR);
   if (errors.length) throw badRequest('Validation failed', errors);
   res.json({
     application: models.applications.update(application.id, {

@@ -5,19 +5,22 @@ const LANGUAGE_LEVELS = ['none', 'basic', 'intermediate', 'advanced', 'native'];
 const REQUIRED = ['full_name', 'age', 'nationality', 'current_country', 'education_level',
   'years_experience', 'occupation', 'language_level', 'savings_usd'];
 
-const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
+// Maximum lengths match the customer form (DEF-06).
+const MAX_LEN = { full_name: 100, nationality: 60, current_country: 60, occupation: 80 };
+const text = (field) => (v) => (typeof v === 'string' && v.trim().length > 0 && v.length <= MAX_LEN[field])
+  || `must be a non-empty string of at most ${MAX_LEN[field]} characters`;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 const CHECKS = {
-  full_name: (v) => isStr(v) || 'must be a non-empty string',
+  full_name: text('full_name'),
   age: (v) => (isNum(v) && v >= 16 && v <= 80) || 'must be a number between 16 and 80',
-  nationality: (v) => isStr(v) || 'must be a non-empty string',
-  current_country: (v) => isStr(v) || 'must be a non-empty string',
+  nationality: text('nationality'),
+  current_country: text('current_country'),
   education_level: (v) => EDUCATION_LEVELS.includes(v) || `must be one of: ${EDUCATION_LEVELS.join(', ')}`,
   years_experience: (v) => (isNum(v) && v >= 0 && v <= 60) || 'must be a number between 0 and 60',
-  occupation: (v) => isStr(v) || 'must be a non-empty string',
+  occupation: text('occupation'),
   language_level: (v) => LANGUAGE_LEVELS.includes(v) || `must be one of: ${LANGUAGE_LEVELS.join(', ')}`,
-  savings_usd: (v) => (isNum(v) && v >= 0) || 'must be a number >= 0',
+  savings_usd: (v) => (isNum(v) && v >= 0 && v <= 1e9) || 'must be a number between 0 and 1,000,000,000',
 };
 
 /**
@@ -29,7 +32,8 @@ function validateProfile(profile, { complete = false } = {}) {
   if (profile === null || typeof profile !== 'object' || Array.isArray(profile)) {
     return [{ field: 'profile', message: 'must be an object' }];
   }
-  const errors = [];
+  // Unknown fields are rejected so a profile cannot carry unchecked data (DEF-06).
+  const errors = Object.keys(profile).filter((k) => !CHECKS[k]).map((field) => ({ field, message: 'is not a known profile field' }));
   for (const field of complete ? REQUIRED : Object.keys(profile).filter((k) => CHECKS[k])) {
     if (profile[field] === undefined || profile[field] === null) {
       errors.push({ field, message: 'is required' });
@@ -41,4 +45,4 @@ function validateProfile(profile, { complete = false } = {}) {
   return errors;
 }
 
-module.exports = { validateProfile, EDUCATION_LEVELS, LANGUAGE_LEVELS, REQUIRED };
+module.exports = { validateProfile, EDUCATION_LEVELS, LANGUAGE_LEVELS, REQUIRED, MAX_LEN };

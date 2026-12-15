@@ -85,7 +85,7 @@ test('TC-SEC-08 password hashes never appear in API responses', async () => {
   for (const r of [me, app]) assert.equal(/password|\$2[aby]\$/.test(r.text), false);
 });
 
-// ---------- Former defects (fixed) and the one still open (DEF-06, todo) ----------
+// ---------- Former defects (all fixed; kept as regression tests) ----------
 
 test('TC-SEC-09 public signup cannot create reviewer or owner accounts by default (FR-AUTH-05)', () => {
   const { loadConfig } = require('../src/config/env');
@@ -105,7 +105,7 @@ test('TC-SEC-10 a request body over 1 MB returns 413, not 500', async () => {
   assert.equal(r.status, 413);
 });
 
-test('TC-SEC-11 text fields have a maximum length', { todo: 'DEF-06' }, async () => {
+test('TC-SEC-11 text fields have a maximum length (DEF-06)', async () => {
   const title = await ctx.api('POST', '/applications', { token: ctx.tokens.customer, body: { title: 'x'.repeat(100000), profile: {} } });
   assert.equal(title.status, 400, 'title of 100,000 characters');
   const name = await ctx.api('POST', '/auth/signup', { body: { name: 'n'.repeat(10000), email: 'longname@example.com', password: 'longpassword' } });
@@ -142,4 +142,20 @@ test('TC-SEC-16 responses carry basic security headers', async () => {
   const r = await fetch(`${ctx.baseUrl}/health`);
   assert.equal(r.headers.get('x-powered-by'), null);
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+});
+
+test('TC-SEC-17 equal scores are ordered by how far the profile exceeds each pathway, then by country (DEF-03)', () => {
+  const { rankDestinations } = require('../src/services/scoring');
+  const criteria = [{ key: 'funds', label: 'Funds', weight: 10 }, { key: 'experience', label: 'Experience', weight: 20 }];
+  const req = (funds, years) => ({ ideal_age: [20, 45], education: 'bachelor', experience_years: years, language: 'basic', funds_usd: funds, in_demand: ['x'] });
+  const pathways = [
+    { id: 1, country: 'Bravo', name: 'B', requirements: req(20000, 5) },
+    { id: 2, country: 'Alpha', name: 'A', requirements: req(20000, 5) },
+    { id: 3, country: 'Charlie', name: 'C', requirements: req(5000, 2) },
+  ];
+  const profile = { savings_usd: 40000, years_experience: 8 };
+  const ranked = rankDestinations(profile, pathways, criteria);
+  assert.deepEqual(ranked.map((r) => r.score), [100, 100, 100], 'all three score 100');
+  assert.deepEqual(ranked.map((r) => r.country), ['Charlie', 'Alpha', 'Bravo'], 'lowest bar first, then alphabetical');
+  assert.deepEqual(rankDestinations(profile, [...pathways].reverse(), criteria).map((r) => r.country), ['Charlie', 'Alpha', 'Bravo'], 'same order whatever the input order');
 });
