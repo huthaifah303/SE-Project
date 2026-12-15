@@ -21,5 +21,8 @@
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true
   }
 }

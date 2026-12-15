@@ -1,13 +1,13 @@
-/* modern.css: loaded AFTER styles.css. Overrides Abdur's tokens and adds customer-page styles. */
+/* modern.css: loaded AFTER styles.css. Adds customer-page styles. Colours come from theme.css (design.md section 7). */
 :root {
-  --bg: #f3f6f6;
+  --bg: var(--brand-offwhite);
   --surface: #ffffff;
-  --text: #14202b;
+  --text: var(--brand-charcoal);
   --muted: #5b6b78;
   --border: #dde4e7;
-  --primary: #0f766e;
-  --primary-hover: #0b5f58;
-  --primary-soft: #e2f2f0;
+  --primary: var(--brand-navy);
+  --primary-hover: var(--brand-navy-dark);
+  --primary-soft: #e6ecf4;
   --danger: #b42318;
   --ok: #157347;
   --warn: #946200;
@@ -19,7 +19,7 @@
 body { background: var(--bg); }
 h1 { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
 h2 { font-size: 1.05rem; font-weight: 700; }
-:focus-visible { outline: 3px solid rgba(15, 118, 110, 0.35); outline-offset: 2px; }
+:focus-visible { outline: 3px solid rgba(217, 119, 6, 0.55); outline-offset: 2px; }
 
 /* Top bar */
 .topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.85); backdrop-filter: blur(10px); }
@@ -28,7 +28,7 @@ h2 { font-size: 1.05rem; font-weight: 700; }
 /* Cards, forms, buttons */
 .card { border-radius: var(--radius); box-shadow: 0 1px 2px rgba(20, 32, 43, 0.04); }
 .form input, .form textarea, .form select { border-radius: var(--radius-sm); padding: 0.6rem 0.75rem; transition: border-color .15s, box-shadow .15s; }
-.form input:focus, .form textarea:focus, .form select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18); }
+.form input:focus, .form textarea:focus, .form select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.18); }
 .form input[aria-invalid="true"] { border-color: var(--danger); }
 .btn { border-radius: var(--radius-sm); padding: 0.55rem 1rem; transition: background .15s, border-color .15s; }
 .btn:hover:not(:disabled) { background: #f0f4f5; }
@@ -116,3 +116,11 @@ th { font-weight: 600; }
   body { background: #fff; }
   .card, .place-card { box-shadow: none; break-inside: avoid; }
 }
+
+/* Owner pages (T-A3, T-A4) */
+.input { padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; width: 100%; background: #fff; }
+.input-num { max-width: 7rem; }
+.row-inactive td { color: var(--muted); }
+.pathway-form { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin: 0.75rem 0; }
+.owner-bar-row { grid-template-columns: 11rem 1fr 2.5rem; }
+.narrow-left { max-width: 520px; }

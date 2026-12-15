@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { HOME_BY_ROLE } from '../../components/Layout';
 
-// Minimal login so the reviewer pages can be used. Zaid's login/signup (T-D2) replaces this.
+// Login for all roles; links to Zaid's signup page (T-D2).
 export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
@@ -44,6 +44,7 @@ export default function Login() {
         {error && <p className="error" role="alert">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
       </form>
+      <p className="muted small">New here? <Link to="/signup">Create an account</Link></p>
     </section>
   );
 }

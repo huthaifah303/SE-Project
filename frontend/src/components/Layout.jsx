@@ -33,13 +33,3 @@ export function Layout() {
     </div>
   );
 }
-
-/** Shown for role areas another teammate owns that are not built yet. */
-export function Placeholder({ title }) {
-  return (
-    <section className="card">
-      <h1>{title}</h1>
-      <p className="muted">This area is not built yet.</p>
-    </section>
-  );
-}
