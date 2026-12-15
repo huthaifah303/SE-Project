@@ -164,8 +164,25 @@ Only active criteria are passed in, so deactivating a criterion removes it from 
 **Business Owner configuration:** changes to weights, active flags and pathways affect reports generated afterwards; reports already generated or released are not recalculated.
 
 ## 7. UI pages and navigation per role
+Routes are in `frontend/src/App.jsx`. `RequireRole` sends a user who opens another role's page to their own home; the API checks the role again (section 8).
+
+| Role | Route | Page | API used |
+|------|-------|------|----------|
+| All | `/login`, `/signup` | Log in; sign up (customers only) | `POST /auth/login`, `POST /auth/signup` |
+| Customer | `/customer` | Dashboard: counts by status, latest applications | `GET /dashboard` |
+| Customer | `/customer/applications` | My applications with status filter | `GET /applications` |
+| Customer | `/customer/apply`, `/customer/applications/:id/edit` | New / edit application (profile form) | `POST`, `PATCH /applications` |
+| Customer | `/customer/applications/:id` | Detail: progress steps, profile, documents (upload, download, delete), submit, rejection reason | `GET /applications/:id`, documents, `POST .../submit` |
+| Customer | `/customer/applications/:id/pay` | Simulated payment | `POST .../payment` |
+| Customer | `/customer/applications/:id/report` | Released report: top 3 places, breakdown, reviewer assessment; print / save as PDF | `GET .../report` |
+| Reviewer | `/reviewer` | Queue: waiting, mine, done | `GET /reviewer/queue` |
+| Reviewer | `/reviewer/applications/:id` | Review: profile, checks, documents, score form, generate, release, reject | `/review`, `/assessment`, `/report/*`, `/reject` |
+| Business Owner | `/owner` | Dashboard: done, in process, waiting on customer, customers, payments, revenue, status bars | `GET /dashboard` |
+| Business Owner | `/owner/score-config` | Criteria (label, weight, active, share) and pathways (add, edit, activate / deactivate) | `/score-config` |
+| Business Owner | `/owner/staff` | Create reviewer and owner accounts | `POST /users` |
+
 ### Visual theme: "Trust & Authority Navy"
-Chosen to project stability and official credibility for a relocation / immigration service. Defined once in `frontend/src/theme.css`; `styles.css` reads the tokens.
+Chosen to project stability and official credibility for a relocation / immigration service. Defined once in `frontend/src/theme.css`; `styles.css` and `modern.css` (customer and owner pages) read the tokens.
 
 | Role | Name | Hex | Used for |
 |------|------|-----|----------|

@@ -24,10 +24,10 @@ Requires Node.js 20 or newer.
 
 ```bash
 cd backend
-npm install
+npm install              # package.json allows the better-sqlite3 build script (npm 12 blocks it otherwise)
 cp .env.example .env     # on Windows PowerShell: Copy-Item .env.example .env
 npm start                # http://localhost:4000/api   (npm run dev to auto-restart)
-npm test                 # 58 tests (8 are open-defect todos), no extra setup
+npm test                 # 76 API tests, no extra setup
 ```
 
 The database (SQLite, `backend/data/app.db`) and upload folder are created on first start, with default scoring
@@ -39,7 +39,7 @@ criteria, 8 illustrative destinations and demo accounts.
 | reviewer@demo.com | Reviewer | Password123! |
 | owner@demo.com | Business Owner | Password123! |
 
-**Staff accounts:** public signup creates customers only (`ALLOW_ROLE_SIGNUP=false` is the default). The Business Owner creates reviewers and other owners with `POST /api/users`. If your local `backend/.env` was copied from an older `.env.example` and says `ALLOW_ROLE_SIGNUP=true`, change it to `false`.
+**Staff accounts:** public signup creates customers only (`ALLOW_ROLE_SIGNUP=false` is the default). The Business Owner creates reviewers and other owners on the **Staff accounts** page (`/owner/staff`, API `POST /api/users`). If your local `backend/.env` was copied from an older `.env.example` and says `ALLOW_ROLE_SIGNUP=true`, change it to `false`.
 
 Set `SEED_DEMO=false` and a long random `JWT_SECRET` for anything other than local development.
 The full API list is in design.md section 5. Payment is simulated: a card ending in `0002` is declined, any other 4 digits succeed.
@@ -54,11 +54,19 @@ npm install
 npm run dev              # http://localhost:5173  (/api is proxied to http://localhost:4000)
 ```
 
-End-to-end tests (Playwright, uses the installed Microsoft Edge; starts its own servers on 4100 / 5174):
+End-to-end tests (Playwright, 12 tests for all 3 roles; uses the installed Microsoft Edge; starts its own servers on 4100 / 5174 with a fresh database):
 
 ```bash
 cd frontend
 npm run test:e2e
 ```
 
-Log in with a demo account above. Reviewer pages: `/reviewer` (queue) and `/reviewer/applications/:id` (review).
+Log in with a demo account above, or create a customer account with **Create an account** on the login page.
+
+| Role | Pages |
+|------|-------|
+| Customer | `/customer` dashboard, `/customer/applications` list, `/customer/apply` new application, application detail (documents, payment, submit), report |
+| Reviewer | `/reviewer` queue, `/reviewer/applications/:id` review (score, generate, release, reject) |
+| Business Owner | `/owner` dashboard, `/owner/score-config` criteria and pathways, `/owner/staff` staff accounts |
+
+Test results and the defect log are in `test-results.md`.

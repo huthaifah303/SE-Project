@@ -137,12 +137,13 @@ Roles are balanced: documentation-heavy people (Ahsan, Alhassan) take a feature 
 | T-C8 run docs, tag v1.0 | README run instructions done; tag pending |
 | T-E1 test plan, test tooling | Done (test-results.md sections 1-2; `node --test`) |
 | T-E2 fixtures, auth smoke tests | Done (tests/helpers.js fixtures; auth suite passes) |
-| T-E3 reviewer API | Done, tested (11 cases, branch `Abdur-Working`); DEF-01, DEF-02 logged for T-C6 |
-| T-E5 execute tests, log defects | Done for merged backend + reviewer pages: 16 security cases, 5 browser E2E, 11 defects logged. Customer/owner/score-config pages still to test when pushed |
-| T-E6 regression and retest | First pass done (DEF-01, DEF-02 retested). Repeat after each merge |
-| T-E7 finalize test-results.md | Current summary written; final update after the last merge |
+| T-E3 reviewer API | Done, tested (12 cases); DEF-01, DEF-02 found and fixed |
+| T-E5 execute tests, log defects | Done for all modules: 76 API tests, 12 browser E2E (all 3 roles, full walkthrough), manual UI checks; 16 defects logged |
+| T-E6 regression and retest | Done 2026-12-15: all 16 defects fixed and retested; release gate verified (TC-RPT-03, TC-E2E-01) |
+| T-E7 finalize test-results.md | Done: summary, counts, release readiness; traceability test IDs filled in specs.md section 12 |
 | T-E4 reviewer pages | Done, tested manually (queue, review page, score, report, release, reject). Includes a minimal Vite + React shell (login, route guards, API client) until T-D1 lands; reviewer code is in `frontend/src/pages/reviewer` |
-| Everything else | Not started |
+| Integration (Abdur, 2026-12-15) | Merged `Huthaifah-Working` with `main`; wired Zaid's customer pages into `frontend/src` (DEF-12, DEF-16); built owner pages Dashboard, Score configuration, Staff accounts on the existing APIs (T-A3, T-A4 gap, DEF-13); fixed DEF-03, DEF-06, DEF-14; compiled docs/SRS.md from the team's sources (T-A6 gap, DEF-15) for PO review |
+| Still open | T-A5 PO acceptance review, release-checklist sign-off, T-C8 tag v1.0, optional AI agent (T-B5, not built) |
 
 Notes on overlap with other owners:
 - `backend/src/services/scoring.js` is a working default engine so the report endpoint runs end to end. Alhassan (T-B3) owns it and can replace it if `rankDestinations()` keeps the same inputs and output.

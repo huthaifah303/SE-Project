@@ -25,6 +25,9 @@ API paths and error codes follow design.md section 5.
 **FR-AUTH-4 Token-protected API (Must).** All endpoints except signup and login require `Authorization: Bearer <token>`.
 - Given a missing, invalid or expired token, When any protected endpoint is called, Then the system returns 401.
 
+**FR-AUTH-5 Staff accounts (Must).** Only the Business Owner creates reviewer and business_owner accounts, with `POST /users` or the Staff accounts page (assignment brief FR-AUTH-05; endpoint added by Huthaifah with the DEF-04 fix).
+- Given the owner, When they create a reviewer with valid data, Then the system returns 201 and the reviewer can log in. Given any other role, Then 403.
+
 ## 2. Roles and access control (FR-ROLE)
 
 **FR-ROLE-1 Fixed roles (Must).** The system supports exactly three roles: customer, business_owner, reviewer.
@@ -125,7 +128,7 @@ API paths and error codes follow design.md section 5.
 - Given at least 3 active pathways, When a report is generated, Then exactly 3 places are returned in descending order of score.
 - Given fewer than 3 active pathways, Then all available places are returned with a note in the report.
 
-**FR-SCORE-3 Deterministic (Must).** The same profile and the same configuration always produce the same ranking; ties are broken in a fixed, documented order.
+**FR-SCORE-3 Deterministic (Must).** The same profile and the same configuration always produce the same ranking; ties are broken in a fixed, documented order: higher score first; on equal score, the pathway whose requirements the profile exceeds by most (have / need for education, experience, language and funds, up to 3x each, weighted); then country name A-Z (DEF-03 fix).
 - Given two runs with identical inputs, Then the outputs are identical.
 
 **FR-SCORE-4 Active items only (Must).** Inactive criteria and inactive pathways never affect the score or appear in results.
@@ -203,50 +206,51 @@ API paths and error codes follow design.md section 5.
 
 ## 12. Traceability matrix (FR -> design -> test case)
 
-Test case IDs are filled in by QA (Abdur) from `test-results.md`; `TC-?` means not yet linked.
+Test case IDs filled in by QA (Abdur, 2026-12-15) from `test-results.md` section 2. All linked tests pass in the 2026-12-15 regression.
 
 | FR | Design reference | Endpoint / component | Test case |
 |----|------------------|----------------------|-----------|
-| FR-AUTH-1 | design.md 5, 8 | POST /auth/signup | TC-? |
-| FR-AUTH-2 | design.md 5 | POST /auth/login | TC-? |
-| FR-AUTH-3 | design.md 5 | GET /auth/me | TC-? |
-| FR-AUTH-4 | design.md 5, 8 | auth middleware | TC-? |
-| FR-ROLE-1 | design.md 3, 7 | role guards, route guards | TC-? |
-| FR-ROLE-2 | design.md 5, 8 | role middleware | TC-? |
-| FR-ROLE-3 | design.md 5 | GET /applications/:id | TC-? |
-| FR-ROLE-4 | design.md 4 | GET /applications, queue | TC-? |
-| FR-CUST-1 | design.md 5 | POST /applications | TC-? |
-| FR-CUST-2 | design.md 3 | profile_json, profileRules.js | TC-? |
-| FR-CUST-3 | design.md 4, 5 | PATCH /applications/:id | TC-? |
-| FR-CUST-4 | design.md 5 | POST /applications/:id/payment | TC-? |
-| FR-CUST-5 | design.md 5, 8 | POST /applications/:id/documents | TC-? |
-| FR-CUST-6 | design.md 5 | DELETE /documents/:docId | TC-? |
-| FR-CUST-7 | design.md 4, 5 | POST /applications/:id/submit | TC-? |
-| FR-CUST-8 | design.md 5 | GET /applications, GET /applications/:id | TC-? |
-| FR-CUST-9 | design.md 5 | GET /documents/:docId/download | TC-? |
-| FR-REV-1 | design.md 5 | GET /reviewer/queue | TC-? |
-| FR-REV-2 | design.md 4, 5 | POST /applications/:id/claim | TC-? |
-| FR-REV-3 | design.md 5 | GET /applications/:id/review | TC-? |
-| FR-REV-4 | design.md 5 | PUT /applications/:id/assessment | TC-? |
-| FR-REV-5 | design.md 4, 5 | POST /applications/:id/reject | TC-? |
-| FR-REV-6 | design.md 4, 5 | POST /applications/:id/report/release | TC-? |
-| FR-OWN-1 | design.md 3, 5 | GET /score-config, PUT /score-config/criteria | TC-OWN-02, TC-OWN-03, TC-OWN-04 |
-| FR-OWN-2 | design.md 3, 5 | POST and PATCH /score-config/pathways | TC-OWN-05, TC-OWN-06, TC-OWN-07 |
-| FR-OWN-3 | design.md 6 | services/scoreConfigRules.js | TC-OWN-04 |
+| FR-AUTH-1 | design.md 5, 8 | POST /auth/signup | TC-AUTH-01..04, TC-SEC-09, TC-HARD-01, TC-E2E-01 |
+| FR-AUTH-2 | design.md 5 | POST /auth/login | TC-AUTH-05, TC-AUTH-06, TC-SEC-15, TC-HARD-07, TC-HARD-08 |
+| FR-AUTH-3 | design.md 5 | GET /auth/me | TC-AUTH-05, TC-SEC-08 |
+| FR-AUTH-4 | design.md 5, 8 | auth middleware | TC-AUTH-07, TC-SEC-01 |
+| FR-AUTH-5 | design.md 5 | POST /users, Staff accounts page | TC-HARD-02, TC-HARD-03, TC-E2E-OWN-03 |
+| FR-ROLE-1 | design.md 3, 7 | role guards, route guards | TC-SEC-02, TC-E2E-REV-01, TC-E2E-OWN-01 |
+| FR-ROLE-2 | design.md 5, 8 | role middleware | TC-AUTH-08, TC-REV-02, TC-REV-05, TC-SEC-07, TC-OWN-01 |
+| FR-ROLE-3 | design.md 5 | GET /applications/:id | TC-CUST-04, TC-RPT-04, TC-E2E-CUST-03 |
+| FR-ROLE-4 | design.md 4 | GET /applications, queue | TC-CUST-08, TC-REV-01 |
+| FR-CUST-1 | design.md 5 | POST /applications | TC-CUST-01, TC-CUST-03 |
+| FR-CUST-2 | design.md 3 | profile_json, profileRules.js | TC-CUST-02, TC-SEC-11, TC-E2E-CUST-01 |
+| FR-CUST-3 | design.md 4, 5 | PATCH /applications/:id | TC-CUST-05, TC-CUST-07 |
+| FR-CUST-4 | design.md 5 | POST /applications/:id/payment | TC-PAY-01, TC-PAY-02, TC-SEC-05, TC-E2E-01 |
+| FR-CUST-5 | design.md 5, 8 | POST /applications/:id/documents | TC-DOC-01, TC-SEC-04, TC-SEC-13, TC-HARD-06, TC-E2E-01 |
+| FR-CUST-6 | design.md 5 | DELETE /documents/:docId | TC-DOC-01 |
+| FR-CUST-7 | design.md 4, 5 | POST /applications/:id/submit | TC-CUST-06, TC-CUST-07, TC-E2E-01 |
+| FR-CUST-8 | design.md 5 | GET /applications, GET /applications/:id | TC-CUST-01, TC-SEC-12, TC-HARD-05, TC-E2E-CUST-02 |
+| FR-CUST-9 | design.md 5 | GET /documents/:docId/download | TC-DOC-01 |
+| FR-REV-1 | design.md 5 | GET /reviewer/queue | TC-REV-01, TC-REV-02, TC-E2E-REV-01 |
+| FR-REV-2 | design.md 4, 5 | POST /applications/:id/claim | TC-REV-03, TC-REV-04, TC-E2E-REV-04 |
+| FR-REV-3 | design.md 5 | GET /applications/:id/review | TC-REV-06 |
+| FR-REV-4 | design.md 5 | PUT /applications/:id/assessment | TC-REV-07, TC-REV-08, TC-E2E-REV-02 |
+| FR-REV-5 | design.md 4, 5 | POST /applications/:id/reject | TC-REV-10, TC-E2E-REV-03, TC-E2E-CUST-02 |
+| FR-REV-6 | design.md 4, 5 | POST /applications/:id/report/release | TC-REV-09, TC-REV-12, TC-RPT-05, TC-E2E-01 |
+| FR-OWN-1 | design.md 3, 5 | GET /score-config, PUT /score-config/criteria | TC-OWN-02, TC-OWN-03, TC-OWN-04, TC-E2E-OWN-02 |
+| FR-OWN-2 | design.md 3, 5 | POST and PATCH /score-config/pathways | TC-OWN-05, TC-OWN-06, TC-OWN-07, TC-E2E-OWN-02 |
+| FR-OWN-3 | design.md 6 | services/scoreConfigRules.js | TC-OWN-04, TC-E2E-OWN-02 |
 | FR-OWN-4 | design.md 6 | scoring service, report builder | TC-OWN-08, TC-OWN-09 |
-| FR-OWN-5 | design.md 5, 8 | role guard (business_owner) | TC-OWN-01 |
-| FR-SCORE-1 | design.md 6 | backend/src/services/scoring.js | TC-? |
-| FR-SCORE-2 | design.md 6 | rankDestinations() | TC-? |
-| FR-SCORE-3 | design.md 6 | rankDestinations() | TC-? |
-| FR-SCORE-4 | design.md 3, 6 | score_criteria.active, pathways.active | TC-? |
-| FR-SCORE-5 | design.md 6 | scoring.js | TC-? |
-| FR-DASH-1 | design.md 5 | GET /dashboard | TC-? |
-| FR-DASH-2 | design.md 4, 5 | GET /dashboard (owner) | TC-? |
-| FR-DASH-3 | design.md 5 | GET /dashboard, GET /reviewer/queue | TC-? |
-| FR-DASH-4 | design.md 5 | GET /dashboard (customer) | TC-? |
-| FR-RPT-1 | design.md 5 | profileRules.js, review checks | TC-? |
-| FR-RPT-2 | design.md 5 | POST /applications/:id/report/generate | TC-? |
-| FR-RPT-3 | design.md 5 | GET /applications/:id/report | TC-? |
-| FR-RPT-4 | design.md 3 | reports.approved_by, released_at | TC-? |
-| FR-AI-1 | design.md 9 | AI draft agent (optional) | TC-? |
-| FR-AI-2 | design.md 9 | release gate | TC-? |
+| FR-OWN-5 | design.md 5, 8 | role guard (business_owner) | TC-OWN-01, TC-E2E-OWN-01 |
+| FR-SCORE-1 | design.md 6 | backend/src/services/scoring.js | TC-SCORE-01, TC-OWN-08 |
+| FR-SCORE-2 | design.md 6 | rankDestinations() | TC-SCORE-01, TC-RPT-01, TC-E2E-01 |
+| FR-SCORE-3 | design.md 6 | rankDestinations() | TC-SEC-17 |
+| FR-SCORE-4 | design.md 3, 6 | score_criteria.active, pathways.active | TC-OWN-08 |
+| FR-SCORE-5 | design.md 6 | scoring.js | TC-SCORE-01, TC-RPT-01 |
+| FR-DASH-1 | design.md 5 | GET /dashboard | TC-DASH-01, TC-DASH-02 |
+| FR-DASH-2 | design.md 4, 5 | GET /dashboard (owner) | TC-DASH-01, TC-E2E-OWN-01 |
+| FR-DASH-3 | design.md 5 | GET /dashboard, GET /reviewer/queue | TC-DASH-01, TC-REV-11 |
+| FR-DASH-4 | design.md 5 | GET /dashboard (customer) | TC-DASH-01, TC-DASH-02 |
+| FR-RPT-1 | design.md 5 | profileRules.js, review checks | TC-CUST-06, TC-REV-06 |
+| FR-RPT-2 | design.md 5 | POST /applications/:id/report/generate | TC-RPT-01, TC-RPT-02 |
+| FR-RPT-3 | design.md 5 | GET /applications/:id/report | TC-RPT-03, TC-REV-10, TC-E2E-01 |
+| FR-RPT-4 | design.md 3 | reports.approved_by, released_at | TC-REV-09 |
+| FR-AI-1 | design.md 9 | AI draft agent (optional) | Not implemented (TC-AI-01 not run; optional) |
+| FR-AI-2 | design.md 9 | release gate | TC-RPT-03 (release gate covers any draft) |
