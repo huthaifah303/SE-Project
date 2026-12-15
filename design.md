@@ -66,12 +66,13 @@ Customer profile fields: full_name, age, nationality, current_country, education
 - Dashboard meaning: **done** = released + rejected; **in process** = submitted + in_review.
 ## 5. API contract
 Base URL `/api`. JSON in and out. Auth: `Authorization: Bearer <token>`. Errors: `{"error":{"code","message","details?"}}`.
-Status codes: 400 validation, 401 not logged in, 402 payment, 403 wrong role / report not released, 404 not found or not yours, 409 wrong state, 413 file too large, 422 incomplete application.
+Status codes: 400 validation, 401 not logged in, 402 payment, 403 wrong role / report not released, 404 not found or not yours, 409 wrong state, 413 file or body too large, 422 incomplete application, 429 too many login attempts.
 
 | Method + path | Role | Request | Response |
 |---|---|---|---|
-| POST /auth/signup | public | name, email, password (8+), role? (customer default) | 201 {token, user} |
-| POST /auth/login | public | email, password | 200 {token, user} |
+| POST /auth/signup | public | name, email, password (8 to 72 bytes), role? | 201 {token, user}. Creates customers only (role signup is off by default, see README) |
+| POST /auth/login | public | email, password | 200 {token, user}. 429 + Retry-After after 5 failed attempts per account+IP (or 30 per IP) in 15 minutes |
+| POST /users | business_owner | name, email, password, role: reviewer or business_owner | 201 {user}. Only way to create staff accounts |
 | GET /auth/me | any | | {user} |
 | POST /applications | customer | title, profile? | 201 {application} |
 | GET /applications?status= | any | | {applications} (customer: own; staff: submitted and later) |
@@ -163,7 +164,18 @@ Only active criteria are passed in, so deactivating a criterion removes it from 
 **Business Owner configuration:** changes to weights, active flags and pathways affect reports generated afterwards; reports already generated or released are not recalculated.
 
 ## 7. UI pages and navigation per role
-*(to be completed once the frontend page list is available)*
+### Visual theme: "Trust & Authority Navy"
+Chosen to project stability and official credibility for a relocation / immigration service. Defined once in `frontend/src/theme.css`; `styles.css` reads the tokens.
+
+| Role | Name | Hex | Used for |
+|------|------|-----|----------|
+| Primary | Deep Navy | #1B365D | Headers, navigation bar, primary buttons, links |
+| Secondary | Slate Blue | #4A777A | Subheadings (h2), secondary buttons (`.btn-secondary`), step indicators |
+| Accent (CTA) | Warm Amber | #D97706 | Call-to-action buttons (`.btn-cta`), focus outline, nav bar underline |
+| Background | Soft Off-White | #F8FAFC | Main page background |
+| Text | Charcoal | #1E293B | Body copy and form labels |
+
+Accessibility: white on navy 12.1:1, charcoal on off-white 14.0:1, slate on white 5.0:1, charcoal on amber 4.6:1. White text on amber is only 3.2:1, so `.btn-cta` uses charcoal text. Success, warning and error colours are unchanged.
 
 ## 8. Security: password hashing, role guards, upload limits
 | Area | Design rule |
