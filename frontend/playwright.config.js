@@ -35,7 +35,7 @@ export default defineConfig({
         UPLOAD_DIR: path.join(runDir, 'uploads'),
         JWT_SECRET: 'e2e-only-secret-not-for-real-use',
         SEED_DEMO: 'true',
-        ALLOW_ROLE_SIGNUP: 'true',
+        ALLOW_ROLE_SIGNUP: 'false',
         CORS_ORIGIN: `http://localhost:${WEB_PORT}`,
       },
     },

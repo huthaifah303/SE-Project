@@ -29,7 +29,8 @@ export default function ScoreConfig() {
         </div>
       </div>
       {notice && <Notice kind="ok">{notice}</Notice>}
-      <CriteriaForm criteria={config.criteria} onSaved={() => done('Criteria weights saved.')} />
+      {/* Remount only when the saved criteria change, so a repeated load never wipes unsaved edits. */}
+      <CriteriaForm key={JSON.stringify(config.criteria)} criteria={config.criteria} onSaved={() => done('Criteria weights saved.')} />
       <Pathways pathways={config.pathways} onChanged={done} />
     </>
   );
@@ -39,9 +40,8 @@ function CriteriaForm({ criteria, onSaved }) {
   const [rows, setRows] = useState(() => criteria.map((c) => ({ ...c, weight: String(c.weight) })));
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setRows(criteria.map((c) => ({ ...c, weight: String(c.weight) }))); }, [criteria]);
 
-  const change = (key, patch) => setRows(rows.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  const change = (key, patch) => setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const activeTotal = rows.filter((r) => r.active).reduce((s, r) => s + (Number(r.weight) || 0), 0);
 
   async function onSubmit(e) {
@@ -169,7 +169,7 @@ function PathwayForm({ initial = BLANK, onSave, onCancel }) {
   });
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const set = (k) => (e) => { const { value } = e.target; setF((prev) => ({ ...prev, [k]: value })); };
 
   async function onSubmit(e) {
     e.preventDefault();

@@ -22,7 +22,8 @@ h2 { font-size: 1.05rem; font-weight: 700; }
 :focus-visible { outline: 3px solid rgba(217, 119, 6, 0.55); outline-offset: 2px; }
 
 /* Top bar */
-.topbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.85); backdrop-filter: blur(10px); }
+/* Sticky header keeps the navy bar from theme.css: a white background here made the white header text invisible (DEF-16). */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--primary); }
 .brand { font-weight: 800; letter-spacing: -0.02em; }
 
 /* Cards, forms, buttons */

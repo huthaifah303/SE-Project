@@ -23,9 +23,11 @@ export async function apiLogin(email, password = DEMO_PASSWORD) {
   return (await call('POST', '/auth/login', { body: { email, password } })).body.token;
 }
 
+/** Staff accounts are created by the Business Owner (FR-AUTH-05); public signup only makes customers. */
 export async function ensureUser(name, email, role) {
-  const r = await call('POST', '/auth/signup', { body: { name, email, password: DEMO_PASSWORD, role } });
-  if (r.status !== 201 && r.status !== 409) throw new Error(`signup failed: ${r.status}`);
+  const owner = await apiLogin('owner@demo.com');
+  const r = await call('POST', '/users', { token: owner, body: { name, email, password: DEMO_PASSWORD, role } });
+  if (r.status !== 201 && r.status !== 409) throw new Error(`staff creation failed: ${r.status}`);
   return apiLogin(email);
 }
 

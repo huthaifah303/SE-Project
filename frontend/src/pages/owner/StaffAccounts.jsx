@@ -10,7 +10,7 @@ export default function StaffAccounts() {
   const [error, setError] = useState(null);
   const [created, setCreated] = useState([]);
   const [busy, setBusy] = useState(false);
-  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+  const set = (k) => (e) => { const { value } = e.target; setForm((prev) => ({ ...prev, [k]: value })); };
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -18,7 +18,7 @@ export default function StaffAccounts() {
     setBusy(true);
     try {
       const user = await ownerApi.createStaff({ ...form, name: form.name.trim(), email: form.email.trim() });
-      setCreated([user, ...created]);
+      setCreated((prev) => [user, ...prev]);
       setForm(EMPTY);
     } catch (err) {
       setError(err);
